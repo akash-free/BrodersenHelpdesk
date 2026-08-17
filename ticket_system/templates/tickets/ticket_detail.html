@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block title %}{{ ticket.ticket_number }}{% endblock %}
+{% block page_title %}{{ ticket.ticket_number }}{% endblock %}
+{% block content %}
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card-panel mb-3">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div>
+          <h5 class="mb-1">{{ ticket.subject }}</h5>
+          <p class="text-muted small mb-2">Created by {{ ticket.created_by.get_full_name|default:ticket.created_by.username }} on {{ ticket.created_at|date:"d M Y, h:i A" }}</p>
+        </div>
+        <div class="text-end">
+          <span class="badge-pill priority-badge-{{ ticket.priority }}">{{ ticket.get_priority_display }} Priority</span>
+          <span class="badge-pill status-badge-{{ ticket.status }}">{{ ticket.get_status_display }}</span>
+        </div>
+      </div>
+      <hr>
+      <p>{{ ticket.description|linebreaksbr }}</p>
+      <div class="row small text-muted">
+        <div class="col-md-4"><i class="bi bi-diagram-3"></i> {{ ticket.department.name }}</div>
+        <div class="col-md-4"><i class="bi bi-tags"></i> {{ ticket.category.name }}</div>
+        <div class="col-md-4"><i class="bi bi-hash"></i> {{ ticket.ticket_number }}</div>
+      </div>
+      {% if can_edit_ticket %}
+      <div class="mt-3">
+        <a href="{% url 'tickets:edit' ticket.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Edit Ticket</a>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- ATTACHMENTS -->
+    <div class="card-panel mb-3">
+      <h6 class="mb-3"><i class="bi bi-paperclip"></i> Attachments</h6>
+      <ul class="list-unstyled mb-3">
+        {% for a in attachments %}
+        <li class="mb-1"><a href="{{ a.file.url }}" target="_blank"><i class="bi bi-file-earmark"></i> {{ a.filename }}</a> <span class="text-muted small">by {{ a.uploaded_by }} on {{ a.uploaded_at|date:"d M Y" }}</span></li>
+        {% empty %}
+        <li class="text-muted small">No attachments yet.</li>
+        {% endfor %}
+      </ul>
+      <form method="post" enctype="multipart/form-data" class="d-flex gap-2">
+        {% csrf_token %}
+        {{ attachment_form.file }}
+        <button type="submit" name="upload_attachment" class="btn btn-outline-primary btn-sm text-nowrap">Upload</button>
+      </form>
+    </div>
+
+    <!-- COMMENTS -->
+    <div class="card-panel">
+      <h6 class="mb-3"><i class="bi bi-chat-dots"></i> Comments</h6>
+      <div class="mb-3" style="max-height:320px; overflow-y:auto;">
+        {% for c in comments %}
+        <div class="mb-3 pb-2 border-bottom">
+          <div class="d-flex justify-content-between">
+            <strong>{{ c.user.get_full_name|default:c.user.username }}</strong>
+            <span class="text-muted small">{{ c.created_at|date:"d M Y, h:i A" }}</span>
+          </div>
+          <p class="mb-0">{{ c.comment|linebreaksbr }}</p>
+        </div>
+        {% empty %}
+        <p class="text-muted small">No comments yet.</p>
+        {% endfor %}
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        {{ comment_form.comment }}
+        <button type="submit" name="add_comment" class="btn btn-primary btn-sm mt-2">Add Comment</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <!-- ASSIGNMENT (ADMIN ONLY) -->
+    {% if request.user.is_admin_role %}
+    <div class="card-panel mb-3">
+      <h6 class="mb-3"><i class="bi bi-person-check"></i> Assign Ticket</h6>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-2">
+          <label class="form-label small">Developer</label>
+          {{ assign_form.developer }}
+        </div>
+        <div class="mb-2">
+          <label class="form-label small">Expected Completion Date</label>
+          {{ assign_form.expected_completion_date }}
+        </div>
+        <div class="mb-2">
+          <label class="form-label small">Priority</label>
+          {{ assign_form.priority }}
+        </div>
+        <div class="mb-2">
+          <label class="form-label small">Remarks</label>
+          {{ assign_form.remarks }}
+        </div>
+        <button type="submit" name="assign_ticket" class="btn btn-primary btn-sm w-100">
+          {% if assignment %}Reassign{% else %}Assign{% endif %} Ticket
+        </button>
+      </form>
+      {% if assignment %}
+      <p class="small text-muted mt-2 mb-0">Currently assigned to <strong>{{ assignment.developer }}</strong></p>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- STATUS -->
+    {% if request.user.is_admin_role or assignment.developer == request.user %}
+    <div class="card-panel mb-3">
+      <h6 class="mb-3"><i class="bi bi-arrow-repeat"></i> Change Status</h6>
+      <form method="post">
+        {% csrf_token %}
+        {{ status_form.status }}
+        <button type="submit" name="change_status" class="btn btn-outline-primary btn-sm w-100 mt-2">Update Status</button>
+      </form>
+    </div>
+    {% endif %}
+
+    <!-- HISTORY -->
+    <div class="card-panel">
+      <h6 class="mb-3"><i class="bi bi-clock-history"></i> Ticket History</h6>
+      <ul class="list-unstyled small mb-0" style="max-height:400px; overflow-y:auto;">
+        {% for h in history %}
+        <li class="mb-2 pb-2 border-bottom">
+          {{ h.action }}
+          <div class="text-muted">{{ h.user|default:"System" }} &middot; {{ h.created_at|date:"d M Y, h:i A" }}</div>
+        </li>
+        {% empty %}
+        <li class="text-muted">No history yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

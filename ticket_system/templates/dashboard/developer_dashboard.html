@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Developer Dashboard{% endblock %}
+{% block page_title %}Developer Dashboard{% endblock %}
+{% block content %}
+
+<div class="row g-3 mb-2">
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="stat-card">
+      <div class="stat-value">{{ cards.assigned_tickets }}</div><div class="stat-label">Assigned</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="stat-card">
+      <div class="stat-value">{{ cards.in_progress }}</div><div class="stat-label">In Progress</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="stat-card">
+      <div class="stat-value">{{ cards.completed }}</div><div class="stat-label">Completed</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="stat-card">
+      <div class="stat-value">{{ cards.pending }}</div><div class="stat-label">Pending</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="stat-card">
+      <div class="stat-value">{{ cards.today_assigned }}</div><div class="stat-label">Today's Assigned</div>
+    </div>
+  </div>
+</div>
+
+<div class="card-panel">
+  <h6 class="mb-3">My Assigned Tickets</h6>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light"><tr><th>Ticket #</th><th>Subject</th><th>Department</th><th>Priority</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for t in recent_tickets %}
+        <tr>
+          <td>{{ t.ticket_number }}</td>
+          <td>{{ t.subject|truncatechars:35 }}</td>
+          <td>{{ t.department.name }}</td>
+          <td><span class="badge-pill priority-badge-{{ t.priority }}">{{ t.get_priority_display }}</span></td>
+          <td><span class="badge-pill status-badge-{{ t.status }}">{{ t.get_status_display }}</span></td>
+          <td><a href="{% url 'tickets:detail' t.pk %}" class="btn btn-sm btn-outline-primary">View</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No tickets assigned to you yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

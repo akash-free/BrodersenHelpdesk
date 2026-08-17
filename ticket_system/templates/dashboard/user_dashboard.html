@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}My Dashboard{% endblock %}
+{% block page_title %}My Dashboard{% endblock %}
+{% block content %}
+
+<div class="row g-3 mb-2">
+  <div class="col-md-4">
+    <div class="stat-card d-flex justify-content-between align-items-center">
+      <div><div class="stat-value">{{ cards.my_open_tickets }}</div><div class="stat-label">My Open Tickets</div></div>
+      <i class="bi bi-envelope-open stat-icon"></i>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card d-flex justify-content-between align-items-center">
+      <div><div class="stat-value">{{ cards.resolved_tickets }}</div><div class="stat-label">Resolved Tickets</div></div>
+      <i class="bi bi-check-circle stat-icon"></i>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card d-flex justify-content-between align-items-center">
+      <div><div class="stat-value">{{ cards.closed_tickets }}</div><div class="stat-label">Closed Tickets</div></div>
+      <i class="bi bi-x-circle stat-icon"></i>
+    </div>
+  </div>
+</div>
+
+<div class="mb-3">
+  <a href="{% url 'tickets:create' %}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Create Ticket</a>
+</div>
+
+<div class="card-panel">
+  <h6 class="mb-3">Recent Tickets</h6>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light"><tr><th>Ticket #</th><th>Subject</th><th>Department</th><th>Priority</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for t in recent_tickets %}
+        <tr>
+          <td>{{ t.ticket_number }}</td>
+          <td>{{ t.subject|truncatechars:35 }}</td>
+          <td>{{ t.department.name }}</td>
+          <td><span class="badge-pill priority-badge-{{ t.priority }}">{{ t.get_priority_display }}</span></td>
+          <td><span class="badge-pill status-badge-{{ t.status }}">{{ t.get_status_display }}</span></td>
+          <td><a href="{% url 'tickets:detail' t.pk %}" class="btn btn-sm btn-outline-primary">View</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">You haven't created any tickets yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

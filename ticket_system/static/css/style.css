@@ -1,0 +1,167 @@
+:root {
+  --primary: #0d6efd;
+  --sidebar-bg: #101a2c;
+  --sidebar-hover: #1b2a45;
+  --sidebar-width: 250px;
+}
+
+body {
+  background: #f4f6f9;
+  font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
+.app-wrapper {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* SIDEBAR */
+.sidebar {
+  width: var(--sidebar-width);
+  background: var(--sidebar-bg);
+  color: #cfd8e3;
+  position: fixed;
+  top: 0; bottom: 0; left: 0;
+  overflow-y: auto;
+  z-index: 1030;
+  transition: transform .25s ease;
+}
+
+.sidebar-brand {
+  padding: 20px 18px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #fff;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.sidebar-brand i { color: var(--primary); margin-right: 8px; }
+
+.sidebar-nav { padding: 10px 0; }
+
+.sidebar-nav .nav-link {
+  color: #cfd8e3;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: .92rem;
+  border-left: 3px solid transparent;
+}
+
+.sidebar-nav .nav-link:hover,
+.sidebar-nav .nav-link.active {
+  background: var(--sidebar-hover);
+  color: #fff;
+  border-left-color: var(--primary);
+}
+
+.nav-section {
+  padding: 14px 20px 6px;
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: #6c7a93;
+}
+
+/* MAIN CONTENT */
+.main-content {
+  margin-left: var(--sidebar-width);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.topbar {
+  background: #fff;
+  border-bottom: 1px solid #e5e9f0;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+
+.topbar-title { font-weight: 600; font-size: 1.05rem; color: #1f2937; }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+
+.avatar-circle {
+  width: 32px; height: 32px;
+  background: var(--primary);
+  color: #fff;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: .85rem;
+}
+
+.notif-dropdown { width: 300px; max-height: 350px; overflow-y: auto; }
+
+.page-content { padding: 24px; flex: 1; }
+
+/* CARDS */
+.stat-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 18px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+  border-left: 4px solid var(--primary);
+  height: 100%;
+}
+.stat-card .stat-value { font-size: 1.6rem; font-weight: 700; color: #1f2937; }
+.stat-card .stat-label { font-size: .8rem; color: #6b7280; text-transform: uppercase; letter-spacing: .03em; }
+.stat-card .stat-icon { font-size: 1.8rem; opacity: .25; }
+
+.card-panel {
+  background: #fff;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+
+.priority-badge-LOW { background:#e2f5e9; color:#1a7f4b; }
+.priority-badge-MEDIUM { background:#fff3cd; color:#8a6100; }
+.priority-badge-HIGH { background:#ffe0cc; color:#a3450a; }
+.priority-badge-CRITICAL { background:#f8d7da; color:#842029; }
+
+.status-badge-NEW { background:#e7ecf5; color:#31456a; }
+.status-badge-ASSIGNED { background:#dcefff; color:#0a5aa8; }
+.status-badge-IN_PROGRESS { background:#fff3cd; color:#8a6100; }
+.status-badge-RESOLVED { background:#dcf5e6; color:#0f7a3c; }
+.status-badge-CLOSED { background:#e2e3e5; color:#41464b; }
+.status-badge-REOPENED { background:#f8d7da; color:#842029; }
+
+.badge-pill { padding: 5px 12px; border-radius: 20px; font-size: .75rem; font-weight: 600; }
+
+.auth-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #101a2c 0%, #0d6efd 100%);
+  padding: 20px;
+}
+.auth-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 36px;
+  width: 100%;
+  max-width: 440px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.2);
+}
+.auth-card.signup-card { max-width: 560px; }
+
+.auth-brand { text-align: center; margin-bottom: 24px; }
+.auth-brand i { font-size: 2.2rem; color: var(--primary); }
+.auth-brand h4 { margin-top: 8px; font-weight: 700; }
+
+@media (max-width: 991px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.show { transform: translateX(0); }
+  .main-content { margin-left: 0; }
+}

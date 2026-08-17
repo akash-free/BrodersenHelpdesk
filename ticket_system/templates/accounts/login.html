@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Login - Brodersen Helpdesk{% endblock %}
+{% block auth_content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <i class="bi bi-life-preserver"></i>
+      <h4>Brodersen Helpdesk</h4>
+      <p class="text-muted small mb-0">Ticket Management System</p>
+    </div>
+
+    {% if messages %}
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} py-2 small">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label">Email</label>
+        {{ form.email }}
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Password</label>
+        {{ form.password }}
+      </div>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <a href="{% url 'accounts:forgot_password' %}" class="small">Forgot Password?</a>
+      </div>
+      <button type="submit" class="btn btn-primary w-100">Login</button>
+    </form>
+    <p class="text-center small mt-3 mb-0">Don't have an account? <a href="{% url 'accounts:signup' %}">Sign up</a></p>
+  </div>
+</div>
+{% endblock %}
